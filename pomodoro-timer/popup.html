@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pomodoro Timer</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body data-phase="focus">
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M12 6.5c4.6 0 8 3.4 8 7.7S16.6 22 12 22s-8-3.5-8-7.8 3.4-7.7 8-7.7Z" fill="currentColor"/>
+              <path d="M12 7c-1.6-1.9-3.7-2.6-5.9-2.2 1 1.5 2.5 2.6 4.5 3.1M12 7c1.6-1.9 3.7-2.6 5.9-2.2-1 1.5-2.5 2.6-4.5 3.1" fill="none" stroke="#3f7d4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 7V3.8" fill="none" stroke="#3f7d4e" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">Pomodoro</span>
+        </div>
+
+        <div class="top-actions">
+          <button
+            id="soundToggle"
+            class="icon-button"
+            type="button"
+            aria-label="Mute completion sound"
+            aria-pressed="true"
+            title="Sound on"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z" fill="currentColor"/>
+              <path class="sound-wave" d="M15 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="sound-wave" d="M17.7 6.6a7.5 7.5 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="mute-slash" d="M4.5 4.5 19.5 19.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button
+            id="settingsToggle"
+            class="icon-button"
+            type="button"
+            aria-label="Open timer settings"
+            aria-expanded="false"
+            aria-controls="settingsPanel"
+            title="Timer settings"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M10.3 3.6h3.4l.5 2.1c.6.2 1.1.4 1.6.7l1.9-1 2.4 2.4-1 1.9c.3.5.5 1 .7 1.6l2.1.5v3.4l-2.1.5c-.2.6-.4 1.1-.7 1.6l1 1.9-2.4 2.4-1.9-1c-.5.3-1 .5-1.6.7l-.5 2.1h-3.4l-.5-2.1a8 8 0 0 1-1.6-.7l-1.9 1-2.4-2.4 1-1.9a8 8 0 0 1-.7-1.6l-2.1-.5v-3.4l2.1-.5c.2-.6.4-1.1.7-1.6l-1-1.9 2.4-2.4 1.9 1c.5-.3 1-.5 1.6-.7l.5-2.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="12" cy="12.8" r="2.7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="timer-card">
+        <div class="phase-row">
+          <span class="phase-badge">
+            <span class="phase-dot" aria-hidden="true"></span>
+            <span id="phaseLabel">Focus</span>
+          </span>
+          <span id="statusLabel" class="status-label">Ready</span>
+        </div>
+
+        <div
+          id="timeDisplay"
+          class="clock"
+          role="timer"
+          aria-live="off"
+          aria-label="25 minutes and 0 seconds remaining"
+        >25:00</div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="cycle-row">
+          <div id="cycleDots" class="cycle-dots" aria-hidden="true"></div>
+          <span id="cycleText">0 of 4 focus sessions</span>
+        </div>
+
+        <div class="controls">
+          <button id="primaryBtn" class="btn btn-primary" type="button">
+            <span id="primaryIcon" class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" focusable="false">
+                <path d="M5 3.2v9.6l7.2-4.8L5 3.2Z" fill="currentColor"/>
+              </svg>
+            </span>
+            <span id="primaryLabel">Start</span>
+          </button>
+          <button id="resetBtn" class="btn btn-ghost" type="button" title="Reset the current phase">Reset</button>
+          <button id="skipBtn" class="btn btn-ghost" type="button" title="Skip to the next phase">Skip</button>
+        </div>
+      </section>
+
+      <section
+        id="settingsPanel"
+        class="settings-panel"
+        aria-hidden="true"
+        aria-label="Custom durations"
+        inert
+      >
+        <div class="settings-body">
+          <div class="settings-heading">
+            <h2>Custom durations</h2>
+            <span>minutes</span>
+          </div>
+
+          <div class="duration-list">
+            <label class="duration-row" for="focusInput">
+              <span>Focus</span>
+              <span class="number-field">
+                <input id="focusInput" type="number" min="1" max="120" step="1" inputmode="numeric" value="25" autocomplete="off">
+              </span>
+            </label>
+            <label class="duration-row" for="shortBreakInput">
+              <span>Short break</span>
+              <span class="number-field">
+                <input id="shortBreakInput" type="number" min="1" max="120" step="1" inputmode="numeric" value="5" autocomplete="off">
+              </span>
+            </label>
+            <label class="duration-row" for="longBreakInput">
+              <span>Long break</span>
+              <span class="number-field">
+                <input id="longBreakInput" type="number" min="1" max="120" step="1" inputmode="numeric" value="15" autocomplete="off">
+              </span>
+            </label>
+          </div>
+
+          <p id="formError" class="form-error" role="alert"></p>
+
+          <div class="settings-actions">
+            <button id="saveSettingsBtn" class="btn btn-primary btn-save" type="button">Save</button>
+            <button id="defaultSettingsBtn" class="btn btn-link" type="button">Reset to defaults (25/5/15)</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span id="footerHint">One focus session, then a short break.</span>
+      </footer>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
